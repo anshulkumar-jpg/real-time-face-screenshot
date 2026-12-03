@@ -50,17 +50,17 @@ class Settings(BaseSettings):
 
     # --- detection defaults (env overrides; see RuntimeDefaults) ---------
     face_confidence_threshold: float = 0.60
-    max_yaw_angle: float = 20.0
-    max_pitch_angle: float = 20.0
-    min_look_duration_seconds: float = 0.75
+    max_yaw_angle: float = 12.0
+    max_pitch_angle: float = 8.0
+    min_look_duration_seconds: float = 1.0
     snapshot_cooldown_seconds: float = 10.0
     processing_fps: float = 8.0
     image_retention_days: int = 30
-    min_face_size_px: int = 48
+    min_face_size_px: int = 40
     face_padding: float = 0.25
     jpeg_quality: int = 90
     save_annotated: bool = True
-    eye_gaze_enabled: bool = False
+    eye_gaze_enabled: bool = True
     yaw_offset: float = 0.0                 # head yaw (deg) that counts as "looking at the camera"
     pitch_offset: float = 0.0               # head pitch (deg) that counts as "looking at the camera"
     min_pose_reliability: float = 0.35      # below this the pose is UNCERTAIN and never triggers
@@ -118,17 +118,17 @@ class RuntimeDefaults(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     face_confidence_threshold: float = Field(0.60, gt=0, le=1)
-    max_yaw_angle: float = Field(20.0, gt=0, le=90)
-    max_pitch_angle: float = Field(20.0, gt=0, le=90)
-    min_look_duration_seconds: float = Field(0.75, ge=0, le=60)
+    max_yaw_angle: float = Field(12.0, gt=0, le=90)
+    max_pitch_angle: float = Field(8.0, gt=0, le=90)
+    min_look_duration_seconds: float = Field(1.0, ge=0, le=60)
     snapshot_cooldown_seconds: float = Field(10.0, ge=0, le=3600)
     processing_fps: float = Field(8.0, gt=0, le=60)
     image_retention_days: int = Field(30, ge=1, le=3650)
-    min_face_size_px: int = Field(48, ge=16, le=1024)
+    min_face_size_px: int = Field(40, ge=16, le=1024)
     face_padding: float = Field(0.25, ge=0, le=1.0)
     jpeg_quality: int = Field(90, ge=30, le=100)
     save_annotated: bool = True
-    eye_gaze_enabled: bool = False
+    eye_gaze_enabled: bool = True
     yaw_offset: float = Field(0.0, ge=-90, le=90)
     pitch_offset: float = Field(0.0, ge=-90, le=90)
     min_pose_reliability: float = Field(0.35, ge=0, le=1)

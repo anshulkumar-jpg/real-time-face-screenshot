@@ -148,11 +148,11 @@ per camera.
 | Variable | Default | Meaning |
 |---|---|---|
 | `FACE_CONFIDENCE_THRESHOLD` | 0.60 | minimum detector score |
-| `MAX_YAW_ANGLE` / `MAX_PITCH_ANGLE` | 20 / 20 | tolerated head angle from the camera axis (°) |
-| `MIN_LOOK_DURATION_SECONDS` | 0.75 | continuous look before a snapshot |
+| `MAX_YAW_ANGLE` / `MAX_PITCH_ANGLE` | 12 / 8 | tolerated head angle from the camera axis (°) |
+| `MIN_LOOK_DURATION_SECONDS` | 1.0 | continuous look before a snapshot |
 | `SNAPSHOT_COOLDOWN_SECONDS` | 10 | gap between snapshots of the same person |
 | `PROCESSING_FPS` | 8 | analysed frames per second per camera |
-| `MIN_FACE_SIZE_PX` | 48 | smaller faces are ignored (pose is unreliable) |
+| `MIN_FACE_SIZE_PX` | 40 | smaller faces are ignored (pose is unreliable) |
 | `IMAGE_RETENTION_DAYS` | 30 | automatic deletion of old snapshots |
 | `MAX_CAMERAS` | 8 | hard cap; also bounded by CPU |
 | `INFERENCE_CONCURRENCY` | 2 | simultaneous inferences across all cameras |

@@ -45,16 +45,16 @@ class EffectiveSettings(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     face_confidence_threshold: float = 0.60
-    max_yaw_angle: float = 20.0
-    max_pitch_angle: float = 20.0
+    max_yaw_angle: float = 12.0
+    max_pitch_angle: float = 8.0
     yaw_offset: float = 0.0
     pitch_offset: float = 0.0
-    min_look_duration_seconds: float = 0.75
+    min_look_duration_seconds: float = 1.0
     snapshot_cooldown_seconds: float = 10.0
     processing_fps: float = 8.0
-    min_face_size_px: int = 48
+    min_face_size_px: int = 40
     min_pose_reliability: float = 0.35
-    eye_gaze_enabled: bool = False
+    eye_gaze_enabled: bool = True
     gaze_max_horizontal_offset: float = 0.18
     gaze_max_vertical_offset: float = 0.25
     # Seconds of uncertain / missing observations tolerated inside one look episode.

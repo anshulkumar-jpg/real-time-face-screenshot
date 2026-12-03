@@ -1,4 +1,10 @@
 import { useEffect, useState } from "react";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -27,6 +33,28 @@ const FIELDS: { key: NumKey; label: string; help: string; step: number }[] = [
   { key: "image_retention_days", label: "Image retention (days)", help: "Older snapshots are deleted automatically", step: 1 },
 ];
 
+// One-click presets for the values that decide "is this person looking at the camera".
+const PRESETS: Record<string, { label: string; hint: string; vals: Partial<Record<NumKey, number>>; gaze: boolean }> = {
+  relaxed: {
+    label: "Relaxed",
+    hint: "More snapshots, a few may be side glances",
+    vals: { max_yaw_angle: 20, max_pitch_angle: 15, min_look_duration_seconds: 0.5, min_face_size_px: 40 },
+    gaze: false,
+  },
+  balanced: {
+    label: "Balanced (recommended)",
+    hint: "Default: yaw 12°, pitch 8°, 1 s, eye gaze on. Ignores people looking down at desks",
+    vals: { max_yaw_angle: 12, max_pitch_angle: 8, min_look_duration_seconds: 1, min_face_size_px: 40 },
+    gaze: true,
+  },
+  strict: {
+    label: "Strict",
+    hint: "Only clear looks into the lens, may miss some",
+    vals: { max_yaw_angle: 8, max_pitch_angle: 6, min_look_duration_seconds: 1.5, min_face_size_px: 48 },
+    gaze: true,
+  },
+};
+
 export default function Settings() {
   const { isAdmin } = useAuth();
   const [cfg, setCfg] = useState<ServerConfig | null>(null);
@@ -46,6 +74,29 @@ export default function Settings() {
   useEffect(() => {
     configService.get().then(apply).catch((e) => setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }));
   }, []);
+
+  const activePreset =
+    Object.entries(PRESETS).find(
+      ([, p]) =>
+        p.gaze === gaze && Object.entries(p.vals).every(([k, v]) => Number(form[k]) === v),
+    )?.[0] ?? "custom";
+
+  const applyPreset = (key: string) => {
+    const p = PRESETS[key];
+    if (!p) return;
+    setForm((f) => ({ ...f, ...Object.fromEntries(Object.entries(p.vals).map(([k, v]) => [k, String(v)])) }));
+    setGaze(p.gaze);
+  };
+
+  const warnings: string[] = [];
+  if (Number(form.max_yaw_angle) > 0 && Number(form.max_yaw_angle) < 8)
+    warnings.push(`Max yaw ${form.max_yaw_angle}° is extremely strict: almost nobody will count as facing.`);
+  if (Number(form.max_pitch_angle) > 0 && Number(form.max_pitch_angle) < 5)
+    warnings.push(`Max pitch ${form.max_pitch_angle}° is extremely strict.`);
+  if (Number(form.max_pitch_angle) > 25 || Number(form.max_yaw_angle) > 35)
+    warnings.push("Angle limits this wide will also capture people looking sideways or down.");
+  if (Number(form.min_look_duration_seconds) > 2)
+    warnings.push(`Min look duration ${form.min_look_duration_seconds}s means people must stare for a long time.`);
 
   const save = async () => {
     setBusy(true);
@@ -75,25 +126,59 @@ export default function Settings() {
         <Skeleton variant="rounded" height={300} />
       ) : (
         <Paper variant="outlined" sx={{ p: 3 }}>
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr 1fr 1fr" }, gap: 2 }}>
-            {FIELDS.map((f) => (
-              <TextField
-                key={f.key}
-                size="small"
-                type="number"
-                label={f.label}
-                helperText={f.help}
-                value={form[f.key] ?? ""}
-                disabled={!isAdmin}
-                onChange={(e) => setForm((p) => ({ ...p, [f.key]: e.target.value }))}
-                slotProps={{ htmlInput: { step: f.step } }}
-              />
+          <Typography variant="subtitle1" gutterBottom>
+            How strict should “looking at the camera” be?
+          </Typography>
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            color="primary"
+            value={activePreset === "custom" ? null : activePreset}
+            onChange={(_, v) => v && applyPreset(v)}
+            disabled={!isAdmin}
+            sx={{ flexWrap: "wrap" }}
+          >
+            {Object.entries(PRESETS).map(([k, p]) => (
+              <ToggleButton key={k} value={k}>
+                {p.label}
+              </ToggleButton>
             ))}
-          </Box>
-          <Stack direction="row" spacing={3} mt={2} flexWrap="wrap">
-            <FormControlLabel control={<Switch checked={annotated} disabled={!isAdmin} onChange={(e) => setAnnotated(e.target.checked)} />} label="Save annotated frame" />
-            <FormControlLabel control={<Switch checked={gaze} disabled={!isAdmin} onChange={(e) => setGaze(e.target.checked)} />} label="Require eye gaze (experimental)" />
-          </Stack>
+          </ToggleButtonGroup>
+          <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+            {activePreset === "custom" ? "Custom values (set in Advanced below)." : PRESETS[activePreset].hint}
+          </Typography>
+          {warnings.map((w) => (
+            <Alert key={w} severity="warning" sx={{ mt: 1.5 }}>
+              {w}
+            </Alert>
+          ))}
+
+          <Accordion disableGutters variant="outlined" sx={{ mt: 2 }}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <Typography variant="body2">Advanced settings</Typography>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr 1fr 1fr" }, gap: 2 }}>
+                {FIELDS.map((f) => (
+                  <TextField
+                    key={f.key}
+                    size="small"
+                    type="number"
+                    label={f.label}
+                    helperText={f.help}
+                    value={form[f.key] ?? ""}
+                    disabled={!isAdmin}
+                    onChange={(e) => setForm((p) => ({ ...p, [f.key]: e.target.value }))}
+                    slotProps={{ htmlInput: { step: f.step } }}
+                  />
+                ))}
+              </Box>
+              <Stack direction="row" spacing={3} mt={2} flexWrap="wrap">
+                <FormControlLabel control={<Switch checked={annotated} disabled={!isAdmin} onChange={(e) => setAnnotated(e.target.checked)} />} label="Save annotated frame" />
+                <FormControlLabel control={<Switch checked={gaze} disabled={!isAdmin} onChange={(e) => setGaze(e.target.checked)} />} label="Require eye gaze (experimental)" />
+              </Stack>
+            </AccordionDetails>
+          </Accordion>
           {msg && (
             <Alert severity={msg.ok ? "success" : "error"} sx={{ mt: 2 }}>
               {msg.text}
