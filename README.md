@@ -11,9 +11,9 @@ browses snapshots.
 > files, and are deleted automatically after `IMAGE_RETENTION_DAYS`. Check local law and signage requirements
 > before deploying.
 
-![Live view: annotated stream with face boxes, tracking IDs, head pose and facing state](docs/images/live-view.png)
+![Illustration of the live view: face boxes with tracking ID, FACING / UNCERTAIN state and head pose](docs/images/live-view-illustration.svg)
 
-*Live view: each face shows its tracking ID, `FACING` / `UNCERTAIN` state and yaw / pitch / roll.*
+*Illustration (not a real camera frame): each detected face shows its tracking ID, `FACING` / `UNCERTAIN` state and yaw / pitch / roll.*
 
 ## Contents
 1. [How it works](#how-it-works) · 2. [Stack](#stack) · 3. [Install](#install) · 4. [Models](#models) ·
