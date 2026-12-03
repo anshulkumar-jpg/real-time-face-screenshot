@@ -11,3 +11,12 @@ models/*/*.onnx
 models/*/*.task
 models/*/*.tflite
 *.db
+
+# runtime artefacts
+*.log
+*.err
+*.db-shm
+*.db-wal
+*.db-journal
+backend/lookcam.db*
+.venv/
