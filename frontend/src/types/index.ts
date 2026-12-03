@@ -65,16 +65,6 @@ export interface Camera {
   updated_at: string;
 }
 
-export interface CameraInput {
-  id?: string;
-  name: string;
-  source_type: SourceType;
-  source: string;
-  snapshot_enabled: boolean;
-  autostart: boolean;
-  settings: CameraSettings;
-}
-
 export interface ConnectionTest {
   ok: boolean;
   width?: number | null;

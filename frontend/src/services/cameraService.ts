@@ -1,10 +1,11 @@
 import { request, withBase } from "./api";
-import type { Camera, CameraInput, CameraSettings, ConnectionTest, LiveTrack, SourceType } from "../types";
+import type { Camera, CameraSettings, ConnectionTest, LiveTrack, SourceType } from "../types";
 
 export const cameraService = {
   list: () => request<Camera[]>("/api/v1/cameras"),
-  get: (id: string) => request<Camera>(`/api/v1/cameras/${encodeURIComponent(id)}`),
-  create: (body: CameraInput) => request<Camera>("/api/v1/cameras", { method: "POST", json: body }),
+  /** Register a camera from nothing but its stream address (RTSP / RTMP / HLS / HTTP / webcam index). */
+  addStream: (url: string, name?: string, start = true) =>
+    request<Camera>("/api/v1/streams", { method: "POST", json: { url, ...(name ? { name } : {}), start } }),
   update: (
     id: string,
     body: { name?: string; source_type?: SourceType; source?: string; snapshot_enabled?: boolean; settings?: CameraSettings },

@@ -11,23 +11,13 @@ from sqlalchemy.orm import Session
 
 from app.database.repositories import CameraRepository
 from app.dependencies import AppContext, CurrentUser, get_ctx, get_current_user, get_db, require_admin
-from app.schemas.camera import (CalibrationOut, CameraCreate, CameraOut, CameraStatus, CameraUpdate,
+from app.schemas.camera import (CalibrationOut, CameraOut, CameraStatus, CameraUpdate,
                                 ConnectionTestIn, ConnectionTestOut, StreamTokenOut)
 from app.services import camera_service as svc
 from app.utils.security import create_token, decode_token
 
 router = APIRouter(prefix="/cameras", tags=["cameras"])
 STREAM_TOKEN_SECONDS = 120
-
-
-@router.post("", response_model=CameraOut, status_code=status.HTTP_201_CREATED)
-def register_camera(body: CameraCreate, ctx: AppContext = Depends(get_ctx), db: Session = Depends(get_db),
-                    _: CurrentUser = Depends(require_admin)):
-    cam = svc.create_camera(ctx, db, body)
-    db.commit()
-    if body.autostart:
-        svc.start_camera(ctx, db, cam)
-    return svc.to_out(ctx, cam)
 
 
 @router.get("", response_model=list[CameraOut])

@@ -88,6 +88,7 @@ def decrypt_secret(settings: Settings, token: str) -> str:
         raise ValueError("stored camera source cannot be decrypted (SECRET_KEY/ENCRYPTION_KEY changed?)") from exc
 
 
+NETWORK_SCHEMES = ("rtsp", "rtsps", "rtmp", "rtmps", "http", "https")
 _USB_RE = re.compile(r"^(\d{1,2}|/dev/video\d+)$")
 
 
@@ -113,8 +114,9 @@ def validate_source(source_type: str, source: str) -> str:
         raise ValueError("source must not be empty")
     if source_type == "rtsp":
         parts = urlsplit(source)
-        if parts.scheme.lower() not in ("rtsp", "rtsps") or not parts.hostname:
-            raise ValueError("RTSP source must be a URL like rtsp://host:554/path")
+        if parts.scheme.lower() not in NETWORK_SCHEMES or not parts.hostname:
+            raise ValueError("stream must be a URL like rtsp://host:554/path, rtmp://host/live/cam, "
+                             "http://host/video or http://host:8888/cam/index.m3u8")
     elif source_type == "webcam":
         if not _USB_RE.match(source):
             raise ValueError("webcam source must be a device index (e.g. 0) or /dev/videoN")

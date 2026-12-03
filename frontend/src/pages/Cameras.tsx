@@ -188,7 +188,6 @@ export default function Cameras() {
       <CameraFormDialog
         open={dialog.open}
         camera={dialog.camera}
-        defaults={cfg.data?.defaults ?? null}
         onClose={() => setDialog({ open: false, camera: null })}
         onSaved={() => {
           setDialog({ open: false, camera: null });

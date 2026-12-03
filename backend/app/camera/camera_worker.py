@@ -345,15 +345,20 @@ class CameraWorker:
         cached = self._jpeg_cache.get(key)
         if cached and cached[0] == seq:
             return seq, cached[2]
-        img = frame
+        # Downscale FIRST, then draw on the small image (scaling the boxes): avoids copying and
+        # drawing on a full 1080p frame for every streamed frame.
+        img = resize_max_width(frame, max_width)
         if annotate and last is not None and time.monotonic() - last[1] < 1.5:
-            img = frame.copy()
+            if img is frame:
+                img = frame.copy()  # never draw on the shared latest frame
+            k = img.shape[1] / frame.shape[1]
             for ev in last[0].evaluations:
                 label = [f"ID {ev.track_id} {ev.facing.state.value.upper().replace('_', ' ')}"]
                 if ev.pose.valid:
                     label.append(f"Y{ev.pose.yaw:+.0f} P{ev.pose.pitch:+.0f} R{ev.pose.roll:+.0f}")
-                draw_face_annotation(img, ev.bbox, label, _COLORS[ev.facing.state])
-        data = encode_jpeg(resize_max_width(img, max_width), quality)
+                bbox = tuple(v * k for v in ev.bbox)
+                draw_face_annotation(img, bbox, label, _COLORS[ev.facing.state])
+        data = encode_jpeg(img, quality)
         self._jpeg_cache[key] = (seq, time.monotonic(), data)
         return seq, data
 
