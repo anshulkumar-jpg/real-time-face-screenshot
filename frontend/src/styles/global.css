@@ -1,0 +1,3 @@
+html, body, #root { min-height: 100%; }
+body { margin: 0; }
+code { background: rgba(0, 0, 0, 0.06); padding: 0 4px; border-radius: 4px; }

@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
+storage/snapshots/*
+storage/uploads/*
+!storage/**/.gitkeep
+models/*/*.onnx
+models/*/*.task
+models/*/*.tflite
+*.db

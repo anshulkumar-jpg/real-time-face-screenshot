@@ -1,0 +1,15 @@
+# Optional NVIDIA override:  docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+# Exposes the GPU to the container. NOTE: the stock opencv-python-headless and mediapipe wheels are CPU-only,
+# so this only helps if you also install an OpenCV build with CUDA (see README "GPU").
+services:
+  backend:
+    environment:
+      GPU_DEVICE: cuda:0
+      NVIDIA_VISIBLE_DEVICES: all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

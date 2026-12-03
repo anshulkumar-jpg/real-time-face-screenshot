@@ -1,0 +1,4 @@
+python 3.13.18 | x86_64 | cpus=2 | cv2 5.0.0 | detector=yunet | GPU_DEVICE=cpu
+256x256: faces=1 frames=100  p50=2.9 ms  p95=6.1 ms  mean=3.5 ms  => ~288 analysed fps/worker (single thread)
+512x512: faces=1 frames=100  p50=29.6 ms  p95=36.2 ms  mean=29.9 ms  => ~33 analysed fps/worker (single thread)
+1024x1024: faces=1 frames=100  p50=62.8 ms  p95=81.9 ms  mean=66.2 ms  => ~15 analysed fps/worker (single thread)
